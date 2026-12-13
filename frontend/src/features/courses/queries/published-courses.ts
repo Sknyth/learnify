@@ -1,21 +1,13 @@
-import { setTimeout } from 'node:timers/promises'
 import { serverFetch } from '@/lib/server-api'
 import type { CourseDto } from '@/types'
 
 export async function getPublishedCourses(): Promise<CourseDto[] | null> {
-	const signal = AbortSignal.timeout(85_000)
-	const fetchCourses = () => serverFetch('/api/courses', { signal }, { auth: false })
-
 	try {
-		let response = await fetchCourses()
-		if ([502, 503, 504].includes(response.status)) {
-			await response.body?.cancel()
-			await setTimeout(1_000, undefined, { signal })
-			response = await fetchCourses()
-		}
-
+		const response = await serverFetch('/api/courses', { signal: AbortSignal.timeout(4_000) }, { auth: false })
 		if (!response.ok) throw new Error(`Course API returned HTTP ${response.status}`)
-		return await response.json()
+		const courses: unknown = await response.json()
+		if (!Array.isArray(courses)) throw new Error('Course API returned an unexpected response')
+		return courses
 	} catch (error) {
 		console.error('Error fetching published courses:', error)
 		return null

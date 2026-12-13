@@ -7,7 +7,6 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 
 export const dynamic = 'force-dynamic'
-export const maxDuration = 90
 
 export default async function Home() {
   
