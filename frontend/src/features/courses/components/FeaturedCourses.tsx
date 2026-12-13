@@ -1,20 +1,8 @@
-import { CourseDto } from '@/types'
 import CourseCard from '@/features/courses/components/CourseCard'
-import { serverFetch } from '@/lib/server-api'
-
-async function getCourses(): Promise<CourseDto[] | null> {
-	try {
-		const res = await serverFetch('/api/courses?limit=6', { signal: AbortSignal.timeout(10_000) }, { auth: false })
-		if (!res.ok) throw new Error('Failed to fetch courses')
-		return await res.json()
-	} catch (error) {
-		console.error('Error fetching courses:', error)
-		return null
-	}
-}
+import { getPublishedCourses } from '@/features/courses/queries/published-courses'
 
 export default async function FeaturedCourses() {
-	const courses = await getCourses()
+	const courses = await getPublishedCourses()
 	if (!courses) return <p className="text-sm text-gray-600">Courses are temporarily unavailable.</p>
 
 	const sorted = [...courses].sort(
